@@ -1,0 +1,179 @@
+{
+  "total_readings": 50,
+  "alerts": 24,
+  "normal": 26,
+  "alert_rate": 48.0,
+  "avg_latency_ms": 111.73,
+  "p99_latency_ms": 143.66,
+  "edge_viable": true,
+  "alert_log": [
+    {
+      "id": 2,
+      "confidence": 94.8,
+      "latency_ms": 130.99,
+      "top_feature": "tau4",
+      "top_value": 8.887
+    },
+    {
+      "id": 6,
+      "confidence": 95.3,
+      "latency_ms": 105.65,
+      "top_feature": "tau4",
+      "top_value": 6.612
+    },
+    {
+      "id": 7,
+      "confidence": 90.0,
+      "latency_ms": 76.76,
+      "top_feature": "tau3",
+      "top_value": 9.728
+    },
+    {
+      "id": 10,
+      "confidence": 83.4,
+      "latency_ms": 116.08,
+      "top_feature": "tau4",
+      "top_value": 6.737
+    },
+    {
+      "id": 14,
+      "confidence": 91.3,
+      "latency_ms": 114.51,
+      "top_feature": "tau1",
+      "top_value": 8.628
+    },
+    {
+      "id": 15,
+      "confidence": 100.0,
+      "latency_ms": 104.1,
+      "top_feature": "tau4",
+      "top_value": 9.617
+    },
+    {
+      "id": 21,
+      "confidence": 99.5,
+      "latency_ms": 95.79,
+      "top_feature": "tau4",
+      "top_value": 9.281
+    },
+    {
+      "id": 23,
+      "confidence": 94.4,
+      "latency_ms": 55.65,
+      "top_feature": "tau3",
+      "top_value": 8.787
+    },
+    {
+      "id": 25,
+      "confidence": 93.4,
+      "latency_ms": 135.11,
+      "top_feature": "tau1",
+      "top_value": 9.003
+    },
+    {
+      "id": 32,
+      "confidence": 97.6,
+      "latency_ms": 101.94,
+      "top_feature": "tau3",
+      "top_value": 8.961
+    },
+    {
+      "id": 33,
+      "confidence": 85.5,
+      "latency_ms": 106.24,
+      "top_feature": "tau4",
+      "top_value": 8.401
+    },
+    {
+      "id": 34,
+      "confidence": 66.8,
+      "latency_ms": 122.85,
+      "top_feature": "tau2",
+      "top_value": 3.351
+    },
+    {
+      "id": 35,
+      "confidence": 96.0,
+      "latency_ms": 128.91,
+      "top_feature": "tau3",
+      "top_value": 9.443
+    },
+    {
+      "id": 36,
+      "confidence": 92.8,
+      "latency_ms": 116.08,
+      "top_feature": "tau2",
+      "top_value": 9.415
+    },
+    {
+      "id": 37,
+      "confidence": 96.8,
+      "latency_ms": 109.81,
+      "top_feature": "tau2",
+      "top_value": 9.66
+    },
+    {
+      "id": 39,
+      "confidence": 94.7,
+      "latency_ms": 89.77,
+      "top_feature": "tau2",
+      "top_value": 7.88
+    },
+    {
+      "id": 40,
+      "confidence": 97.9,
+      "latency_ms": 147.56,
+      "top_feature": "tau2",
+      "top_value": 9.471
+    },
+    {
+      "id": 41,
+      "confidence": 92.7,
+      "latency_ms": 133.23,
+      "top_feature": "tau3",
+      "top_value": 8.251
+    },
+    {
+      "id": 42,
+      "confidence": 97.8,
+      "latency_ms": 128.57,
+      "top_feature": "tau4",
+      "top_value": 8.839
+    },
+    {
+      "id": 43,
+      "confidence": 98.6,
+      "latency_ms": 88.03,
+      "top_feature": "tau3",
+      "top_value": 9.141
+    },
+    {
+      "id": 46,
+      "confidence": 76.6,
+      "latency_ms": 132.39,
+      "top_feature": "tau2",
+      "top_value": 8.793
+    },
+    {
+      "id": 47,
+      "confidence": 91.1,
+      "latency_ms": 112.14,
+      "top_feature": "tau1",
+      "top_value": 8.836
+    },
+    {
+      "id": 48,
+      "confidence": 78.5,
+      "latency_ms": 123.16,
+      "top_feature": "tau1",
+      "top_value": 9.552
+    },
+    {
+      "id": 49,
+      "confidence": 72.4,
+      "latency_ms": 112.02,
+      "top_feature": "tau4",
+      "top_value": 9.817
+    }
+  ]
+}

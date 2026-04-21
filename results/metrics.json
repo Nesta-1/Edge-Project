@@ -1,0 +1,69 @@
+{
+  "accuracy": 0.9265,
+  "precision": 0.9267,
+  "recall": 0.9608,
+  "f1_score": 0.9434,
+  "roc_auc": 0.9834,
+  "n_train": 8000,
+  "n_test": 2000,
+  "n_features": 11,
+  "feature_names": [
+    "tau1",
+    "tau2",
+    "tau3",
+    "tau4",
+    "p2",
+    "p3",
+    "p4",
+    "g1",
+    "g2",
+    "g3",
+    "g4"
+  ],
+  "top_features": [
+    {
+      "name": "tau2",
+      "importance": 0.1319
+    },
+    {
+      "name": "tau1",
+      "importance": 0.1279
+    },
+    {
+      "name": "tau3",
+      "importance": 0.1268
+    },
+    {
+      "name": "tau4",
+      "importance": 0.1256
+    },
+    {
+      "name": "g3",
+      "importance": 0.1064
+    },
+    {
+      "name": "g1",
+      "importance": 0.1016
+    },
+    {
+      "name": "g4",
+      "importance": 0.1014
+    },
+    {
+      "name": "g2",
+      "importance": 0.1005
+    },
+    {
+      "name": "p3",
+      "importance": 0.0263
+    },
+    {
+      "name": "p2",
+      "importance": 0.0259
+    },
+    {
+      "name": "p4",
+      "importance": 0.0257
+    }
+  ]
+}

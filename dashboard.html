@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="GridSense Edge - Real-time smart grid stability monitoring using Random Forest ML model deployed on edge devices.">
+    <title>GridSense Edge — Smart Grid Stability Monitor</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        /* ═══════════════════════════════════════════════════════════
+           DESIGN SYSTEM
+           ═══════════════════════════════════════════════════════════ */
+        :root {
+            --bg-primary: #0a0b0f;
+            --bg-secondary: #12141a;
+            --bg-card: rgba(18, 20, 30, 0.7);
+            --bg-glass: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.06);
+            --border-glow: rgba(99, 102, 241, 0.3);
+            --text-primary: #f0f0f5;
+            --text-secondary: #8b8fa3;
+            --text-muted: #5a5e72;
+            --accent: #6366f1;
+            --accent-light: #818cf8;
+            --accent-glow: rgba(99, 102, 241, 0.15);
+            --success: #10b981;
+            --success-glow: rgba(16, 185, 129, 0.15);
+            --danger: #ef4444;
+            --danger-glow: rgba(239, 68, 68, 0.15);
+            --warning: #f59e0b;
+            --chart-purple: #8b5cf6;
+            --chart-blue: #3b82f6;
+            --chart-cyan: #06b6d4;
+            --radius: 16px;
+            --radius-sm: 10px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ═══ Background Effects ═══ */
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(99, 102, 241, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(99, 102, 241, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .bg-glow {
+            position: fixed;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.15;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .bg-glow-1 {
+            top: -200px;
+            left: -100px;
+            background: var(--accent);
+        }
+
+        .bg-glow-2 {
+            bottom: -300px;
+            right: -200px;
+            background: var(--chart-purple);
+            opacity: 0.1;
+        }
+
+        /* ═══ Layout ═══ */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ═══ Header ═══ */
+        header {
+            padding: 48px 0 32px;
+            text-align: center;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            background: var(--accent-glow);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 100px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--accent-light);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+        }
+
+        .badge .dot {
+            width: 6px;
+            height: 6px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: pulse-dot 2s infinite;
+        }
+
+        @keyframes pulse-dot {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        h1 {
+            font-size: clamp(28px, 5vw, 44px);
+            font-weight: 800;
+            letter-spacing: -1px;
+            line-height: 1.1;
+            margin-bottom: 12px;
+        }
+
+        h1 .gradient {
+            background: linear-gradient(135deg, var(--accent-light), var(--chart-purple), var(--chart-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 16px;
+            color: var(--text-secondary);
+            font-weight: 400;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* ═══ Metric Cards ═══ */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin: 32px 0;
+        }
+
+        .metric-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            backdrop-filter: blur(20px);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .metric-card:hover {
+            border-color: var(--border-glow);
+            transform: translateY(-2px);
+        }
+
+        .metric-card:hover::before {
+            opacity: 1;
+        }
+
+        .metric-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .metric-value {
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .metric-value.accent {
+            color: var(--accent-light);
+        }
+
+        .metric-value.success {
+            color: var(--success);
+        }
+
+        .metric-value.danger {
+            color: var(--danger);
+        }
+
+        .metric-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* ═══ Section Headers ═══ */
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 48px 0 20px;
+        }
+
+        .section-header .icon {
+            width: 36px;
+            height: 36px;
+            background: var(--accent-glow);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .section-header h2 {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        /* ═══ Charts Grid ═══ */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .chart-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            backdrop-filter: blur(20px);
+            transition: all 0.3s ease;
+        }
+
+        .chart-card:hover {
+            border-color: var(--border-glow);
+        }
+
+        .chart-card h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 16px;
+        }
+
+        .chart-card img {
+            width: 100%;
+            height: auto;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+        }
+
+        /* ═══ Feature Bars ═══ */
+        .feature-bars {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .feature-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .feature-bar .name {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            min-width: 50px;
+            text-align: right;
+        }
+
+        .feature-bar .bar-track {
+            flex: 1;
+            height: 24px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .feature-bar .bar-fill {
+            height: 100%;
+            border-radius: 6px;
+            background: linear-gradient(90deg, var(--accent), var(--chart-purple));
+            transition: width 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+            width: 0%;
+        }
+
+        .feature-bar .value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: var(--text-muted);
+            min-width: 50px;
+        }
+
+        /* ═══ Edge Pipeline ═══ */
+        .pipeline {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0;
+            margin: 32px 0;
+            flex-wrap: wrap;
+        }
+
+        .pipeline-step {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px 28px;
+            text-align: center;
+            backdrop-filter: blur(20px);
+            transition: all 0.3s;
+            min-width: 150px;
+        }
+
+        .pipeline-step:hover {
+            border-color: var(--border-glow);
+            transform: scale(1.03);
+        }
+
+        .pipeline-step .step-icon {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .pipeline-step .step-title {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .pipeline-step .step-desc {
+            font-size: 11px;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .pipeline-arrow {
+            font-size: 20px;
+            color: var(--accent);
+            padding: 0 12px;
+            animation: arrow-pulse 2s infinite;
+        }
+
+        @keyframes arrow-pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        /* ═══ Alert Log ═══ */
+        .alert-log {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            backdrop-filter: blur(20px);
+        }
+
+        .alert-log-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .alert-log-header h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .alert-count {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            background: var(--danger-glow);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            border-radius: 100px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--danger);
+        }
+
+        .btn-live {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 20px;
+            background: linear-gradient(135deg, var(--accent), var(--chart-purple));
+            border: none;
+            border-radius: 100px;
+            color: white;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-live:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 24px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-live:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-live .live-dot {
+            width: 8px;
+            height: 8px;
+            background: #ef4444;
+            border-radius: 50%;
+            animation: pulse-dot 1s infinite;
+        }
+
+        .btn-live:disabled .live-dot {
+            animation: none;
+            opacity: 0.4;
+        }
+
+        .progress-bar {
+            height: 3px;
+            background: rgba(255, 255, 255, 0.05);
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent), var(--chart-purple));
+            transition: width 0.3s ease;
+        }
+
+        .alert-terminal {
+            padding: 16px 20px;
+            max-height: 420px;
+            overflow-y: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        .alert-terminal::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .alert-terminal::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .alert-terminal::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+
+        .alert-line {
+            display: flex;
+            gap: 12px;
+            padding: 4px 0;
+            opacity: 0;
+            animation: fade-in-line 0.3s forwards;
+        }
+
+        .alert-line .time {
+            color: var(--text-muted);
+            min-width: 60px;
+        }
+
+        .alert-line .tag-alert {
+            color: var(--danger);
+            font-weight: 600;
+            min-width: 55px;
+        }
+
+        .alert-line .tag-ok {
+            color: var(--success);
+            font-weight: 600;
+            min-width: 55px;
+        }
+
+        .alert-line .detail {
+            color: var(--text-secondary);
+        }
+
+        .alert-line .confidence {
+            color: var(--warning);
+            margin-left: auto;
+        }
+
+        @keyframes fade-in-line {
+            from {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* ═══ Footer ═══ */
+        footer {
+            text-align: center;
+            padding: 48px 0 32px;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        footer a {
+            color: var(--accent-light);
+            text-decoration: none;
+        }
+
+        /* ═══ Animations ═══ */
+        .fade-up {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .fade-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ═══ Responsive ═══ */
+        @media (max-width: 768px) {
+            .metrics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .pipeline {
+                flex-direction: column;
+            }
+
+            .pipeline-arrow {
+                transform: rotate(90deg);
+            }
+
+            header {
+                padding: 32px 0 24px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Background effects -->
+    <div class="bg-grid"></div>
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+
+    <div class="container">
+        <!-- ═══ HEADER ═══ -->
+        <header class="fade-up">
+            <div class="badge">
+                <span class="dot"></span>
+                Edge AI Powered
+            </div>
+            <h1>
+                <span class="gradient">GridSense</span><br>
+                Edge
+            </h1>
+            <p class="subtitle">
+                Anomaly detection on smart grid data using Random Forest, designed for edge deployment on smart meters.
+                Only alerts are sent — no raw data leaves the device.
+            </p>
+        </header>
+
+        <!-- ═══ KEY METRICS ═══ -->
+        <div class="metrics-grid fade-up">
+            <div class="metric-card">
+                <div class="metric-label">Accuracy</div>
+                <div class="metric-value accent" data-count="92.65">0</div>
+                <div class="metric-sub">on 2,000 test samples</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Precision</div>
+                <div class="metric-value accent" data-count="92.67">0</div>
+                <div class="metric-sub">low false positive rate</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Recall</div>
+                <div class="metric-value success" data-count="96.08">0</div>
+                <div class="metric-sub">catches 96% of anomalies</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">F1 Score</div>
+                <div class="metric-value accent" data-count="94.34">0</div>
+                <div class="metric-sub">harmonic mean</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">ROC-AUC</div>
+                <div class="metric-value success" data-count="98.34">0</div>
+                <div class="metric-sub">near-perfect separation</div>
+            </div>
+        </div>
+
+        <!-- ═══ HOW IT WORKS ═══ -->
+        <div class="section-header fade-up">
+            <div class="icon">&#x2699;</div>
+            <h2>How It Works — Edge Pipeline</h2>
+        </div>
+
+        <div class="pipeline fade-up">
+            <div class="pipeline-step">
+                <div class="step-icon">&#x1F4CA;</div>
+                <div class="step-title">Smart Meter</div>
+                <div class="step-desc">Collects consumption<br>data locally</div>
+            </div>
+            <div class="pipeline-arrow">&#x2192;</div>
+            <div class="pipeline-step">
+                <div class="step-icon">&#x1F9E0;</div>
+                <div class="step-title">RF Model</div>
+                <div class="step-desc">Random Forest runs<br>inference on-device</div>
+            </div>
+            <div class="pipeline-arrow">&#x2192;</div>
+            <div class="pipeline-step">
+                <div class="step-icon">&#x1F50D;</div>
+                <div class="step-title">Classify</div>
+                <div class="step-desc">Stable vs Unstable<br>(Normal vs Anomaly)</div>
+            </div>
+            <div class="pipeline-arrow">&#x2192;</div>
+            <div class="pipeline-step">
+                <div class="step-icon">&#x1F6A8;</div>
+                <div class="step-title">Alert Only</div>
+                <div class="step-desc">Only anomaly alerts<br>sent to cloud</div>
+            </div>
+        </div>
+
+        <!-- ═══ VISUALIZATIONS ═══ -->
+        <div class="section-header fade-up">
+            <div class="icon">&#x1F4C8;</div>
+            <h2>Model Performance</h2>
+        </div>
+
+        <div class="charts-grid fade-up">
+            <div class="chart-card">
+                <h3>Confusion Matrix</h3>
+                <img src="results/confusion_matrix.png"
+                    alt="Confusion Matrix showing model predictions vs actual labels" id="cm-img">
+            </div>
+            <div class="chart-card">
+                <h3>ROC Curve</h3>
+                <img src="results/roc_curve.png" alt="ROC Curve showing AUC of 0.9834" id="roc-img">
+            </div>
+        </div>
+
+        <!-- ═══ FEATURE IMPORTANCE ═══ -->
+        <div class="section-header fade-up">
+            <div class="icon">&#x1F3AF;</div>
+            <h2>Feature Importance</h2>
+        </div>
+
+        <div class="chart-card fade-up" style="margin-bottom: 20px;">
+            <h3>Top Contributing Features</h3>
+            <div class="feature-bars" id="feature-bars">
+                <!-- Generated by JS -->
+            </div>
+        </div>
+
+        <!-- ═══ EDGE SIMULATION ═══ -->
+        <div class="section-header fade-up">
+            <div class="icon">&#x26A1;</div>
+            <h2>Edge Simulation Log</h2>
+        </div>
+
+        <div class="alert-log fade-up">
+            <div class="alert-log-header">
+                <h3>Live Detection Stream</h3>
+                <div class="header-controls">
+                    <span class="alert-count">
+                        <span id="alert-total">--</span> Alerts / <span id="readings-total">--</span> Readings
+                    </span>
+                    <button class="btn-live" id="btn-live" onclick="startLiveSimulation()">
+                        <span class="live-dot"></span>
+                        Run Live
+                    </button>
+                </div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <div class="alert-terminal" id="alert-terminal">
+                <!-- Generated by JS -->
+            </div>
+        </div>
+
+        <!-- ═══ DATASET INFO ═══ -->
+        <div class="section-header fade-up">
+            <div class="icon">&#x1F4D6;</div>
+            <h2>Dataset & Model Info</h2>
+        </div>
+
+        <div class="charts-grid fade-up" style="margin-bottom: 20px;">
+            <div class="chart-card">
+                <h3>Dataset</h3>
+                <table style="width:100%; font-size:14px; border-collapse:collapse;">
+                    <tr style="border-bottom:1px solid var(--border);">
+                        <td style="padding:10px 0; color:var(--text-muted);">Source</td>
+                        <td style="padding:10px 0; text-align:right; font-weight:600;">UCI ML Repository</td>
+                    </tr>
+                    <tr style="border-bottom:1px solid var(--border);">
+                        <td style="padding:10px 0; color:var(--text-muted);">Name</td>
+                        <td style="padding:10px 0; text-align:right; font-weight:600;">Smart Grid Stability</td>
+                    </tr>
+                    <tr style="border-bottom:1px solid var(--border);">
+                        <td style="padding:10px 0; color:var(--text-muted);">Samples</td>
+                        <td style="padding:10px 0; text-align:right; font-weight:600;">10,000</td>
+                    </tr>
+                    <tr style="border-bottom:1px solid var(--border);">
+                        <td style="padding:10px 0; color:var(--text-muted);">Features</td>
+                        <td style="padding:10px 0; text-align:right; font-weight:600;">11 predictive</td>
+                    </tr>
+                    <tr>
+                        <td style="padding:10px 0; color:var(--text-muted);">Class Split</td>
+                        <td style="padding:10px 0; text-align:right; font-weight:600;">63.8% unstable / 36.2% stable
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <div class="chart-card">
+                <h3>Model Configuration</h3>
+                <table style="width:100%; font-size:14px; border-collapse:collapse;">
+                    <tr style="border-bottom:1px solid var(--border);">
+                        <td style="padding:10px 0; color:var(--text-muted);">Algorithm</td>
+                        <td style="padding:10px 0; text-align:right; font-weight:600;">Random Forest</td>
+                    </tr>
+                    <tr style="border-bottom:1px solid var(--border);">
+                        <td style="padding:10px 0; color:var(--text-muted);">Estimators</td>
+                        <td style="padding:10px 0; text-align:right; font-weight:600;">200 trees</td>
+                    </tr>
+                    <tr style="border-bottom:1px solid var(--border);">
+                        <td style="padding:10px 0; color:var(--text-muted);">Max Depth</td>
+                        <td style="padding:10px 0; text-align:right; font-weight:600;">20</td>
+                    </tr>
+                    <tr style="border-bottom:1px solid var(--border);">
+                        <td style="padding:10px 0; color:var(--text-muted);">Avg Latency</td>
+                        <td style="padding:10px 0; text-align:right; font-weight:600; color:var(--success);">172 ms /
+                            sample</td>
+                    </tr>
+                    <tr>
+                        <td style="padding:10px 0; color:var(--text-muted);">Edge Viable</td>
+                        <td style="padding:10px 0; text-align:right; font-weight:600; color:var(--success);">&#x2714;
+                            Yes</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <footer class="fade-up">
+            <p>GridSense Edge &mdash; Built with Python, scikit-learn, and Random Forest</p>
+            <p style="margin-top:6px;">Dataset: <a href="https://archive.ics.uci.edu/dataset/471/" target="_blank">UCI
+                    Smart Grid Stability</a></p>
+        </footer>
+    </div>
+
+    <!-- Load live simulation data (written by edge_simulator.py) -->
+    <script src="results/simulation_data.js"></script>
+    <script>
+        /* ═══ ANIMATED COUNTERS ═══ */
+        function animateCounters() {
+            document.querySelectorAll('.metric-value[data-count]').forEach(el => {
+                const target = parseFloat(el.dataset.count);
+                const duration = 1500;
+                const start = performance.now();
+
+                function tick(now) {
+                    const elapsed = now - start;
+                    const progress = Math.min(elapsed / duration, 1);
+                    const eased = 1 - Math.pow(1 - progress, 3); // ease-out cubic
+                    const value = (target * eased).toFixed(1);
+                    el.textContent = value + '%';
+                    if (progress < 1) requestAnimationFrame(tick);
+                }
+                requestAnimationFrame(tick);
+            });
+        }
+
+        /* ═══ FEATURE IMPORTANCE BARS ═══ */
+        const features = [
+            { name: "tau2", importance: 0.1319 },
+            { name: "tau1", importance: 0.1279 },
+            { name: "tau3", importance: 0.1268 },
+            { name: "tau4", importance: 0.1256 },
+            { name: "g3", importance: 0.1064 },
+            { name: "g1", importance: 0.1016 },
+            { name: "g4", importance: 0.1014 },
+            { name: "g2", importance: 0.1005 },
+            { name: "p3", importance: 0.0263 },
+            { name: "p2", importance: 0.0259 },
+            { name: "p4", importance: 0.0257 },
+        ];
+
+        function renderFeatureBars() {
+            const container = document.getElementById('feature-bars');
+            const maxImportance = Math.max(...features.map(f => f.importance));
+
+            features.forEach((f, i) => {
+                const pct = (f.importance / maxImportance * 100).toFixed(1);
+                const div = document.createElement('div');
+                div.className = 'feature-bar';
+                div.innerHTML = `
+                    <span class="name">${f.name}</span>
+                    <div class="bar-track">
+                        <div class="bar-fill" style="transition-delay: ${i * 80}ms;"></div>
+                    </div>
+                    <span class="value">${(f.importance * 100).toFixed(1)}%</span>
+                `;
+                container.appendChild(div);
+
+                // Animate after a short delay
+                setTimeout(() => {
+                    div.querySelector('.bar-fill').style.width = pct + '%';
+                }, 300 + i * 80);
+            });
+        }
+
+        /* ═══ ALERT LOG HELPERS ═══ */
+        function appendLogLine(terminal, entry) {
+            const line = document.createElement('div');
+            line.className = 'alert-line';
+            const padId = String(entry.id).padStart(3, '0');
+
+            if (entry.is_alert || entry.type === 'alert') {
+                const feat = entry.feature || entry.top_feature || '?';
+                const val = entry.value || (entry.top_value != null ? (+entry.top_value).toFixed(3) : '?');
+                const lat = entry.lat || (entry.latency_ms ? entry.latency_ms + 'ms' : '');
+                line.innerHTML = `
+                    <span class="time">#${padId}</span>
+                    <span class="tag-alert">ALERT</span>
+                    <span class="detail">${feat}=${val}${lat ? ' | ' + lat : ''}</span>
+                    <span class="confidence">${entry.conf || entry.confidence}%</span>
+                `;
+            } else {
+                const lat = entry.latency_ms ? entry.latency_ms + 'ms' : '';
+                line.innerHTML = `
+                    <span class="time">#${padId}</span>
+                    <span class="tag-ok">OK</span>
+                    <span class="detail">Normal${lat ? ' | ' + lat : ''}</span>
+                    <span class="confidence">${entry.conf || entry.confidence}%</span>
+                `;
+            }
+            terminal.appendChild(line);
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        function renderStaticLog() {
+            const logData = (typeof window.SIMULATION_LOG !== 'undefined') ? window.SIMULATION_LOG : [];
+            const simData = (typeof window.SIMULATION_DATA !== 'undefined') ? window.SIMULATION_DATA : null;
+            if (simData) {
+                document.getElementById('alert-total').textContent = simData.alerts;
+                document.getElementById('readings-total').textContent = simData.total_readings;
+            } else {
+                document.getElementById('alert-total').textContent = '0';
+                document.getElementById('readings-total').textContent = '0';
+            }
+            const terminal = document.getElementById('alert-terminal');
+            terminal.innerHTML = '';
+            logData.forEach(entry => appendLogLine(terminal, entry));
+        }
+
+        /* ═══ REAL BACKEND SIMULATION (fetch + animate) ═══ */
+        let animTimer = null;
+
+        let eventSource = null;
+
+        function startLiveSimulation() {
+            const btn = document.getElementById('btn-live');
+            const terminal = document.getElementById('alert-terminal');
+            const progress = document.getElementById('progress-fill');
+
+            // Toggle Stop
+            if (eventSource) {
+                eventSource.close();
+                eventSource = null;
+                btn.innerHTML = '<span class="live-dot"></span> Run Live';
+                progress.style.width = '0%';
+                
+                const stopLine = document.createElement('div');
+                stopLine.className = 'alert-line';
+                stopLine.innerHTML = `
+                    <span class="time">SYS</span>
+                    <span style="color:var(--warning);font-weight:600;min-width:55px;">STOP</span>
+                    <span class="detail">Live stream disconnected by user.</span>
+                `;
+                terminal.appendChild(stopLine);
+                terminal.scrollTop = terminal.scrollHeight;
+                return;
+            }
+
+            btn.innerHTML = '<span class="live-dot" style="background:#ef4444; animation: pulse-dot 1s infinite;"></span> Stop Live';
+            terminal.innerHTML = '';
+            progress.style.width = '100%';
+            progress.style.background = 'linear-gradient(90deg, var(--accent), var(--chart-cyan))';
+            document.getElementById('alert-total').textContent = '0';
+            document.getElementById('readings-total').textContent = '0';
+
+            const initLine = document.createElement('div');
+            initLine.className = 'alert-line';
+            initLine.innerHTML = `
+                <span class="time">SYS</span>
+                <span style="color:var(--accent-light);font-weight:600;min-width:55px;">INIT</span>
+                <span class="detail">Connecting to edge_simulator.py stream...</span>
+            `;
+            terminal.appendChild(initLine);
+
+            // Connect to local SSE stream (using 8080 or relative depending on where UI is opened)
+            const streamUrl = window.location.protocol === 'file:' ? 'http://localhost:8080/api/stream' : '/api/stream';
+            eventSource = new EventSource(streamUrl);
+
+            eventSource.onmessage = function(e) {
+                const r = JSON.parse(e.data);
+                
+                // Keep max 100 lines to avoid memory leak
+                if (terminal.children.length > 100) {
+                    terminal.removeChild(terminal.children[1]); // Keep INIT line
+                }
+                
+                appendLogLine(terminal, r);
+                document.getElementById('alert-total').textContent = r.alerts_so_far;
+                document.getElementById('readings-total').textContent = r.readings_so_far;
+            };
+
+            eventSource.onerror = function(err) {
+                const errLine = document.createElement('div');
+                errLine.className = 'alert-line';
+                errLine.innerHTML = `
+                    <span class="time">SYS</span>
+                    <span style="color:var(--danger);font-weight:600;min-width:55px;">ERR</span>
+                    <span class="detail">Connection lost. Make sure 'python edge_simulator.py --serve' is running.</span>
+                `;
+                terminal.appendChild(errLine);
+                terminal.scrollTop = terminal.scrollHeight;
+                
+                eventSource.close();
+                eventSource = null;
+                btn.innerHTML = '<span class="live-dot"></span> Run Live';
+                progress.style.width = '0%';
+            };
+        }
+
+        /* ═══ INTERSECTION OBSERVER (fade-up) ═══ */
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+        /* ═══ INIT ═══ */
+        animateCounters();
+        renderFeatureBars();
+        renderStaticLog();
+    </script>
+</body>
+
+</html>
